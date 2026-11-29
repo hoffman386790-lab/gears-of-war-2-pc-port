@@ -32,7 +32,7 @@ set(GOW2_JNILIBS_DIR "${CMAKE_BINARY_DIR}/jniLibs" CACHE PATH
 set(GOW2_RECOMP_DEBUG_INFO "line-tables-only" CACHE STRING
     "Debug info for the recompiled code: line-tables-only, full or none")
 # Opt-in ThinLTO for the game library: -flto=thin plus the linker's ThinLTO cache in the build directory.
-option(GOW2_ANDROID_THINLTO "Enable ThinLTO for the libgow2 game library" OFF)
+option(GOW2_ANDROID_THINLTO "Enable ThinLTO for the libgow2 game library" ON)
 
 if(NOT EXISTS "${GOW2_REXSDK_DIR}/CMakeLists.txt" OR
    NOT EXISTS "${GOW2_REXSDK_DIR}/include/rex/main_android.h")
@@ -60,8 +60,8 @@ cmake_path(GET _gen_parent PARENT_PATH GOW2_GENERATED_INCLUDE_ROOT)
 
 # Same baseline as scripts/build-sdk-android.ps1, for the SDK and the game alike: LSE atomics,
 # Bionic's ELF TLS, and 16 KB pages.
-string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a -fno-emulated-tls")
-string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a -fno-emulated-tls")
+string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+dotprod+fp16+crypto -fno-emulated-tls -mno-outline-atomics -fomit-frame-pointer -fno-strict-aliasing")
+string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+dotprod+fp16+crypto -fno-emulated-tls -mno-outline-atomics -fomit-frame-pointer -fno-strict-aliasing")
 string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,-z,max-page-size=16384")
 # __FILE__ and the debug info name sources relative to these roots, so the libraries do not depend on
 # where the checkout, the SDK tree or the NDK live and do not carry the builder's folders. For debug
@@ -165,7 +165,7 @@ file(GLOB GOW2_SOURCES CONFIGURE_DEPENDS "${GOW2_ROOT}/src/*.cpp")
 foreach(_windows_only IN LISTS GOW2_WINDOWS_ONLY_SOURCES)
     list(REMOVE_ITEM GOW2_SOURCES "${GOW2_ROOT}/src/${_windows_only}")
 endforeach()
-add_library(gow2 SHARED ${GOW2_SOURCES} gow2_android_glue.cpp gow2_gpu_driver.cpp)
+add_library(gow2 SHARED ${GOW2_SOURCES} gow2_android_glue.cpp gow2_gpu_driver.cpp gow2_hyperos_affinity.cpp)
 target_compile_definitions(gow2 PRIVATE GOW2_VERSION="${GOW2_VERSION}")
 target_include_directories(gow2 PRIVATE
     "${GOW2_GENERATED_INCLUDE_ROOT}"

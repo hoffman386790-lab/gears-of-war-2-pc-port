@@ -16,18 +16,18 @@
 #include "gow2_fps_cap.h"
 #include "gow2_guest.h"
 
-REXCVAR_DEFINE_INT32(gow2_gpu_wait_sleep_us, 0, "GameFixes",
+REXCVAR_DEFINE_INT32(gow2_gpu_wait_sleep_us, 150, "GameFixes",
                      "Microseconds the render thread sleeps between polls while it waits for the GPU "
                      "command thread (ring buffer space or queued frames); 0 = spin like the Xbox 360 "
                      "code. Takes effect at once.")
     .range(0, 5000);
 
-REXCVAR_DEFINE_INT32(gow2_gpu_wait_spin_us, 0, "GameFixes",
+REXCVAR_DEFINE_INT32(gow2_gpu_wait_spin_us, 120, "GameFixes",
                      "Microseconds each wait for the GPU command thread spins before it starts "
                      "sleeping between polls (gow2_gpu_wait_sleep_us). Takes effect at once.")
     .range(0, 5000);
 
-REXCVAR_DEFINE_INT32(gow2_swap_queue_limit, 0, "GameFixes",
+REXCVAR_DEFINE_INT32(gow2_swap_queue_limit, 3, "GameFixes",
                      "Frames D3D Swap lets the render thread queue ahead of the GPU command thread; "
                      "0 = the game's 15, otherwise at least 2. Takes effect at once.")
     .range(0, 15);
@@ -86,11 +86,16 @@ uint32_t SwapQueueLimit() {
   return std::max(static_cast<uint32_t>(limit), kMinSwapQueueLimit);
 }
 
+inline void CpuRelax() {
+#if defined(__aarch64__)
+  asm volatile("yield" ::: "memory");
+#endif
+}
 void SleepBetweenPolls(int64_t start) {
   const int32_t sleep_us = REXCVAR_GET(gow2_gpu_wait_sleep_us);
-  if (sleep_us <= 0) return;
+  if (sleep_us <= 0) { CpuRelax(); return; }
   const int32_t spin_us = REXCVAR_GET(gow2_gpu_wait_spin_us);
-  if (spin_us > 0 && NowNs() - start < static_cast<int64_t>(spin_us) * 1000) return;
+  if (spin_us > 0 && NowNs() - start < static_cast<int64_t>(spin_us) * 1000) { CpuRelax(); return; }
   BulkSleepNanos(static_cast<int64_t>(sleep_us) * 1000);
 }
 
