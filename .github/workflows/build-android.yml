@@ -58,7 +58,7 @@ jobs:
             unzip -o game/xex.zip -d game/
             XEX_FILE=$(find game -iname "default.xex" | head -n 1)
             [ "$XEX_FILE" != "game/default.xex" ] && cp "$XEX_FILE" game/default.xex
-            CFLAGS="-mssse3 -msse4.1" CXXFLAGS="-mssse3 -msse4.1" cmake -S out/sdk-android-src -B out/sdk-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+            cmake -S out/sdk-android-src -B out/sdk-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF
             cmake --build out/sdk-host --target rexglue -j $(nproc)
             ./out/sdk-android-src/out/linux-amd64/rexglue codegen gow2_manifest.toml
           fi
