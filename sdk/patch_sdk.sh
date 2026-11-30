@@ -7,20 +7,18 @@ import re
 f = "out/sdk-android-src/include/rex/string/numeric.h"
 t = open(f).read()
 
-pattern = r'auto \[p, error\] =\s*std::from_chars\(range\.data\(\),\s*range\.data\(\)\s*\+\s*range\.size\(\),\s*result,\s*std::chars_format::general\);\s*return error == std::errc\(\) && p == range\.data\(\) \+ range\.size\(\);'
+pattern = r'std::from_chars\(\s*range\.data\(\),\s*range\.data\(\)\s*\+\s*range\.size\(\),\s*result,\s*std::chars_format::general\s*\)'
 
-replacement = """if constexpr (std::is_floating_point_v<T>) {
+replacement = """([&]() -> std::from_chars_result {
     std::string tmp(range.data(), range.size());
     char* endp = nullptr;
     result = static_cast<T>(std::strtod(tmp.c_str(), &endp));
-    return endp != tmp.c_str();
-  } else {
-    auto [p, error] = std::from_chars(range.data(), range.data() + range.size(), result, std::chars_format::general);
-    return error == std::errc() && p == range.data() + range.size();
-  }"""
+    if (endp != tmp.c_str()) return {range.data() + (endp - tmp.c_str()), std::errc{}};
+    return {range.data(), std::errc::invalid_argument};
+  }())"""
 
 t_new, count = re.subn(pattern, replacement, t)
-assert count > 0, "No se encontró el patrón from_chars en numeric.h"
+assert count > 0, "No se encontró std::from_chars con chars_format::general"
 open(f, "w").write(t_new)
-print(f"Parche aplicado correctamente ({count} coincidencia)")
+print(f"Parche lambda aplicado ({count} coincidencia)")
 PY
