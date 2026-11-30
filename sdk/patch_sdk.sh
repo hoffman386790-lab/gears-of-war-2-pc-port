@@ -52,22 +52,15 @@ print(f"Parche aplicado en {count} llamadas")
 PY
 git -C out/sdk-android-src checkout -- include/rex/chrono/chrono.h
 python3 - << 'PY'
-f = "out/sdk-android-src/include/rex/chrono/chrono.h"
-t = open(f).read()
+file_path = "out/sdk-android-src/include/rex/chrono/chrono.h"
+t = open(file_path).read()
 
-target = "struct clock_time_conversion<::rex::chrono::XSystemClock,\n                               ::rex::chrono::WinSystemClock>"
-if target not in t:
-    # Buscar la segunda aparición de clock_time_conversion<::rex::chrono::XSystemClock
-    first = t.find("clock_time_conversion<::rex::chrono::XSystemClock")
-    second = t.find("clock_time_conversion<::rex::chrono::XSystemClock", first + 1)
-    if second != -1:
-        # Retroceder hasta 'template'
-        tmpl = t.rfind("template", 0, second)
-        # Avanzar hasta el cierre '};' de ese struct
-        end_struct = t.find("};", second)
-        if tmpl != -1 and end_struct != -1:
-            t = t[:tmpl] + "// Patched duplicate clock_time_conversion for libc++\n" + t[end_struct + 2:]
+start = t.find("struct clock_time_conversion<::rex::chrono::XSystemClock")
+assert start != -1, "No se encontró el struct en chrono.h"
+end_struct = t.find("};", start)
+assert end_struct != -1, "No se encontró el cierre }; en chrono.h"
 
-open(f, "w").write(t)
-print("Parche aplicado en chrono.h")
+t = t[:start] + "// Patched duplicate clock_time_conversion for libc++\n" + t[end_struct + 2:]
+open(file_path, "w").write(t)
+print("Bloque duplicado en chrono.h eliminado correctamente")
 PY
