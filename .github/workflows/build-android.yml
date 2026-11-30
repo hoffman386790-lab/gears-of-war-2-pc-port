@@ -45,7 +45,7 @@ jobs:
             echo "Applying $p..."
             git -C out/sdk-android-src apply --ignore-whitespace --whitespace=nowarn "$PWD/$p"
           done
-        bash sdk/patch_sdk.sh
+          bash sdk/patch_sdk.sh
 
       - name: Download default.xex & run rexglue codegen (if needed)
         env:
