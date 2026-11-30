@@ -22,7 +22,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-            ninja-build clang lld cmake git python3 unzip curl
+            ninja-build clang lld cmake git python3 unzip curl pkg-config libx11-xcb-dev libx11-dev libxcb1-dev libgtk-3-dev
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
