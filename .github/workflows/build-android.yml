@@ -58,7 +58,7 @@ jobs:
             unzip -o game/xex.zip -d game/
             XEX_FILE=$(find game -iname "default.xex" | head -n 1)
             [ "$XEX_FILE" != "game/default.xex" ] && cp "$XEX_FILE" game/default.xex
-            find out/sdk-android-src/src -name CMakeLists.txt -exec sed -i "s/target_precompile_headers/#target_precompile_headers/g" {} + && sudo apt-get update && sudo apt-get install -y clang-18 lld-18 libc++-18-dev libc++abi-18-dev libunwind-18-dev && cmake -S out/sdk-android-src -B out/sdk-host -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_C_COMPILER=/usr/bin/clang-18 -DCMAKE_CXX_COMPILER=/usr/bin/clang++-18  -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-stdlib=libc++ -include chrono -mssse3 -msse4.1" -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -lc++abi" -DCMAKE_C_FLAGS="-mssse3 -msse4.1" -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF
+            find out/sdk-android-src/src -name CMakeLists.txt -exec sed -i "s/target_precompile_headers/#target_precompile_headers/g" {} + && sudo apt-get update && sudo apt-get install -y clang-18 lld-18 libc++-18-dev libc++abi-18-dev libunwind-18-dev && cmake -S out/sdk-android-src -B out/sdk-host -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_C_COMPILER=/usr/bin/clang-18 -DCMAKE_CXX_COMPILER=/usr/bin/clang++-18  -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-stdlib=libc++ -fexperimental-library -include chrono -mssse3 -msse4.1" -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -lc++abi" -DCMAKE_C_FLAGS="-mssse3 -msse4.1" -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF
             cmake --build out/sdk-host --target rexglue -j $(nproc)
             ./out/sdk-android-src/out/linux-amd64/rexglue codegen gow2_manifest.toml
           fi
