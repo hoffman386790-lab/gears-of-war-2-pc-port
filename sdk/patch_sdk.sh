@@ -67,3 +67,26 @@ t = t[:start] + "#if 0 // Disabled clock_time_conversion specializations for lib
 open(file_path, "w").write(t)
 print("Especializaciones clock_time_conversion en chrono.h desactivadas limpiamente")
 PY
+git -C out/sdk-android-src checkout -- include/rex/chrono/chrono_steady_cast.h src/core/threading_posix.cpp
+python3 - << 'PY'
+# 1. Desactivar clock_time_conversion en chrono_steady_cast.h
+f1 = "out/sdk-android-src/include/rex/chrono/chrono_steady_cast.h"
+t1 = open(f1).read()
+s1 = t1.find("clock_time_conversion<::rex::chrono::WinSystemClock")
+s2 = t1.find("clock_time_conversion<std::chrono::steady_clock")
+assert s1 != -1 and s2 != -1, "No se encontraron especializaciones en chrono_steady_cast.h"
+start = t1.rfind("template", 0, s1)
+end = t1.find("};", s2)
+t1 = t1[:start] + "#if 0 // Disabled clock_time_conversion for libc++\n" + t1[start:end+2] + "\n#endif\n" + t1[end+2:]
+open(f1, "w").write(t1)
+
+# 2. Reemplazar std::chrono::clock_cast<GClock_>(due_time) en threading_posix.cpp
+f2 = "out/sdk-android-src/src/core/threading_posix.cpp"
+t2 = open(f2).read()
+old_call = "std::chrono::clock_cast<GClock_>(due_time)"
+new_call = "(GClock_::now() + std::chrono::duration_cast<typename GClock_::duration>(due_time - std::remove_cvref_t<decltype(due_time)>::clock::now()))"
+assert old_call in t2, "No se encontró clock_cast en threading_posix.cpp"
+t2 = t2.replace(old_call, new_call)
+open(f2, "w").write(t2)
+print("Parches en chrono_steady_cast.h y threading_posix.cpp aplicados correctamente")
+PY
