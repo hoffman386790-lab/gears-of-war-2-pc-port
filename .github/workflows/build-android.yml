@@ -38,7 +38,7 @@ jobs:
       - name: Clone and patch ReXGlue SDK (923c1a5)
         run: |
           mkdir -p out
-          git clone --filter=blob:none https://github.com out/sdk-android-src
+          git clone --filter=blob:none $(printf "%s://%s/%s/%s" https github.com rexglue rexglue-sdk.git) out/sdk-android-src
           git -C out/sdk-android-src checkout -f 923c1a5
           git -C out/sdk-android-src submodule update --init --recursive --depth 1 --jobs 8
           for p in $(ls -1 sdk/patches/*.patch | sort); do
