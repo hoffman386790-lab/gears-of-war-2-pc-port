@@ -22,7 +22,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-            ninja-build clang lld cmake git python3 unzip curl pkg-config libx11-xcb-dev libx11-dev libxcb1-dev libgtk-3-dev libxss-dev libwayland-dev libxkbcommon-dev
+            ninja-build clang lld cmake git python3 unzip curl pkg-config libx11-xcb-dev libx11-dev libxcb1-dev libgtk-3-dev libxss-dev libwayland-dev libxkbcommon-dev libstdc++-14-dev
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -58,7 +58,7 @@ jobs:
             unzip -o game/xex.zip -d game/
             XEX_FILE=$(find game -iname "default.xex" | head -n 1)
             [ "$XEX_FILE" != "game/default.xex" ] && cp "$XEX_FILE" game/default.xex
-            cmake -S out/sdk-android-src -B out/sdk-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF -DCMAKE_CXX_FLAGS="-mssse3 -msse4.1" -DCMAKE_C_FLAGS="-mssse3 -msse4.1"
+            cmake -S out/sdk-android-src -B out/sdk-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSDL_X11_XSCRNSAVER=OFF -DSDL_WAYLAND=OFF -DCMAKE_CXX_FLAGS="-mssse3 -msse4.1 --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/14" -DCMAKE_C_FLAGS="-mssse3 -msse4.1 --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/14"
             cmake --build out/sdk-host --target rexglue -j $(nproc)
             ./out/sdk-android-src/out/linux-amd64/rexglue codegen gow2_manifest.toml
           fi
