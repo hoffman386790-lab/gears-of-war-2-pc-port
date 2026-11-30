@@ -90,3 +90,40 @@ t2 = t2.replace(old_call, new_call)
 open(f2, "w").write(t2)
 print("Parches en chrono_steady_cast.h y threading_posix.cpp aplicados correctamente")
 PY
+git -C out/sdk-android-src checkout -- src/system/xtimer.cpp
+python3 - << 'PY'
+import glob
+
+for path in glob.glob("out/sdk-android-src/src/**/*.cpp", recursive=True):
+    t = open(path).read()
+    if "std::chrono::clock_cast<" not in t:
+        continue
+    out = []
+    i = 0
+    changed = False
+    while i < len(t):
+        idx = t.find("std::chrono::clock_cast<", i)
+        if idx == -1:
+            out.append(t[i:])
+            break
+        out.append(t[i:idx])
+        gt = t.find(">(", idx + len("std::chrono::clock_cast<"))
+        target_clock = t[idx + len("std::chrono::clock_cast<"):gt].strip()
+        p_start = gt + 2
+        depth = 1
+        j = p_start
+        while j < len(t) and depth > 0:
+            if t[j] == '(':
+                depth += 1
+            elif t[j] == ')':
+                depth -= 1
+            j += 1
+        expr = t[p_start:j-1].strip()
+        rep = f"({target_clock}::now() + std::chrono::duration_cast<typename {target_clock}::duration>(({expr}) - std::remove_cvref_t<decltype({expr})>::clock::now()))"
+        out.append(rep)
+        changed = True
+        i = j
+    if changed:
+        open(path, "w").write("".join(out))
+        print("Parcheado clock_cast en:", path)
+PY
