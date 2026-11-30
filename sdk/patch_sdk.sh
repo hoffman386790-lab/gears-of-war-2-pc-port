@@ -7,7 +7,7 @@ import re
 f = "out/sdk-android-src/include/rex/string/numeric.h"
 t = open(f).read()
 
-pattern = r'std::from_chars\(\s*range\.data\(\),\s*range\.data\(\)\s*\+\s*range\.size\(\),\s*result,\s*std::chars_format::general\s*\)'
+pattern = r'std::from_chars\(\s*range\.data\(\),\s*range\.data\(\)\s*\+\s*range\.size\(\),\s*result,\s*[^)]+\)'
 
 replacement = """([&]() -> std::from_chars_result {
     std::string tmp(range.data(), range.size());
@@ -18,7 +18,7 @@ replacement = """([&]() -> std::from_chars_result {
   }())"""
 
 t_new, count = re.subn(pattern, replacement, t)
-assert count > 0, "No se encontró std::from_chars con chars_format::general"
+assert count >= 1, "No se encontró std::from_chars de 4 argumentos"
 open(f, "w").write(t_new)
-print(f"Parche lambda aplicado ({count} coincidencia)")
+print(f"Parche aplicado en {count} llamadas de from_chars")
 PY
