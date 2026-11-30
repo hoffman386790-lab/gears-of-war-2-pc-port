@@ -50,3 +50,21 @@ assert count >= 1, "No se encontraron llamadas de 4 argumentos"
 open(f, "w").write("".join(out))
 print(f"Parche aplicado en {count} llamadas")
 PY
+git -C out/sdk-android-src checkout -- src/core/timer_queue.cpp
+python3 - << 'PY'
+f = "out/sdk-android-src/src/core/timer_queue.cpp"
+t = open(f).read()
+old = ": dispatch_thread_([this](std::stop_token st) { TimerThreadMain(st); })"
+new = ": dispatch_thread_([this](std::stop_token st) { this->TimerThreadMain(st); })"
+if old in t:
+    t = t.replace(old, new)
+else:
+    import re
+    t = re.sub(
+        r':\s*dispatch_thread_\(\[this\]\(std::stop_token\s+(\w+)\)\s*\{\s*TimerThreadMain\(\1\);\s*\}\)',
+        r': dispatch_thread_(std::bind_front(&TimerQueue::TimerThreadMain, this))',
+        t
+    )
+open(f, "w").write(t)
+print("Parche aplicado en timer_queue.cpp")
+PY
