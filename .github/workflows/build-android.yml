@@ -45,7 +45,7 @@ jobs:
             echo "Applying $p..."
             git -C out/sdk-android-src apply --ignore-whitespace --whitespace=nowarn "$PWD/$p"
           done
-          python3 -c 'f="out/sdk-android-src/include/rex/logging/types.h"; open(f,"w").write("#include <chrono>\n" + open(f).read())'
+        sed -i "1i #include <chrono>" out/sdk-android-src/include/rex/logging/types.h
         python3 -c 'f="out/sdk-android-src/include/rex/string/numeric.h"; t=open(f).read(); t=t.replace("auto [p, error] = std::from_chars(range.data(), range.data() + range.size(), result,", "if constexpr (std::is_floating_point_v<T>) { std::string tmp(range.data(), range.size()); char* endp = nullptr; result = static_cast<T>(std::strtod(tmp.c_str(), &endp)); return endp != tmp.c_str(); } else { auto [p, error] = std::from_chars(range.data(), range.data() + range.size(), result,"); open(f,"w").write(t)'
 
       - name: Download default.xex & run rexglue codegen (if needed)
