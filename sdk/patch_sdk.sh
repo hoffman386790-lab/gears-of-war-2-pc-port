@@ -55,12 +55,12 @@ python3 - << 'PY'
 file_path = "out/sdk-android-src/include/rex/chrono/chrono.h"
 t = open(file_path).read()
 
-start = t.find("struct clock_time_conversion<::rex::chrono::XSystemClock")
-assert start != -1, "No se encontró el struct en chrono.h"
-end_struct = t.find("};", start)
-assert end_struct != -1, "No se encontró el cierre }; en chrono.h"
+start = t.find("namespace std::chrono {")
+end = t.find("} // namespace std::chrono")
+assert start != -1 and end != -1, "No se encontró el bloque namespace std::chrono en chrono.h"
 
-t = t[:start] + "// Patched duplicate clock_time_conversion for libc++\n" + t[end_struct + 2:]
+end_line = t.find("\n", end)
+t = t[:start] + "#if 0 // Disabled clock_time_conversion specializations for libc++\n" + t[start:end_line+1] + "#endif\n" + t[end_line+1:]
 open(file_path, "w").write(t)
-print("Bloque duplicado en chrono.h eliminado correctamente")
+print("Bloque namespace std::chrono en chrono.h desactivado limpiamente")
 PY
