@@ -55,12 +55,15 @@ python3 - << 'PY'
 file_path = "out/sdk-android-src/include/rex/chrono/chrono.h"
 t = open(file_path).read()
 
-start = t.find("namespace std::chrono {")
-end = t.find("} // namespace std::chrono")
-assert start != -1 and end != -1, "No se encontró el bloque namespace std::chrono en chrono.h"
+first_spec = t.find("clock_time_conversion<::rex::chrono::WinSystemClock")
+second_spec = t.find("clock_time_conversion<::rex::chrono::XSystemClock")
+assert first_spec != -1 and second_spec != -1, "No se encontraron las especializaciones en chrono.h"
 
-end_line = t.find("\n", end)
-t = t[:start] + "#if 0 // Disabled clock_time_conversion specializations for libc++\n" + t[start:end_line+1] + "#endif\n" + t[end_line+1:]
+start = t.rfind("template", 0, first_spec)
+end = t.find("};", second_spec)
+assert start != -1 and end != -1, "No se encontraron los límites template / }; en chrono.h"
+
+t = t[:start] + "#if 0 // Disabled clock_time_conversion specializations for libc++\n" + t[start:end+2] + "\n#endif\n" + t[end+2:]
 open(file_path, "w").write(t)
-print("Bloque namespace std::chrono en chrono.h desactivado limpiamente")
+print("Especializaciones clock_time_conversion en chrono.h desactivadas limpiamente")
 PY
