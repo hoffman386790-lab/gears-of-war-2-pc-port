@@ -1,5 +1,7 @@
 #include <cstdlib>
 #include <string>
+#include <cstdlib>
+#include <string>
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 Santiago Quiroz Upegui and the gow2-recomp contributors
 // Pure text conversions for PC Options values.
@@ -52,7 +54,13 @@ bool IsPositiveInteger(std::string_view text) {
 std::optional<double> PositiveDouble(std::string_view text) {
   if (text.empty()) return std::nullopt;
   double value = 0;
-  const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
+  const auto result = ([&]() -> std::from_chars_result {
+    std::string tmp(text.data(), text.size());
+    char* endp = nullptr;
+    value = std::strtod(tmp.c_str(), &endp);
+    if (endp != tmp.c_str()) return {text.data() + (endp - tmp.c_str()), std::errc{}};
+    return {text.data(), std::errc::invalid_argument};
+  }());
   if (result.ec != std::errc{} || result.ptr != text.data() + text.size()) return std::nullopt;
   if (!std::isfinite(value) || value <= 0) return std::nullopt;
   return value;
