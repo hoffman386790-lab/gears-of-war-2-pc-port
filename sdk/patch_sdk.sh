@@ -164,3 +164,19 @@ for path in glob.glob("out/sdk-android-src/src/**/*.cpp", recursive=True):
         open(path, "w").write("".join(out))
         print("Parcheado clock_cast en:", path)
 PY
+python3 - << 'PY'
+f = "out/sdk-android-src/src/core/threading_posix.cpp"
+t = open(f).read()
+shim = """#ifdef __ANDROID__
+#include <pthread.h>
+#ifndef PTHREAD_MUTEX_ROBUST
+#define PTHREAD_MUTEX_ROBUST 0
+#endif
+static inline int pthread_mutexattr_setrobust(pthread_mutexattr_t*, int) { return 0; }
+static inline int pthread_mutex_consistent(pthread_mutex_t*) { return 0; }
+#endif
+"""
+if "pthread_mutex_consistent(pthread_mutex_t*)" not in t:
+    open(f, "w").write(shim + t)
+    print("Shim de pthread robust añadido para Android en threading_posix.cpp")
+PY
